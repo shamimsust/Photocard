@@ -3,7 +3,7 @@ import "./globals.css";
 import { Navbar, Footer } from "@/components/Shell";
 
 export const metadata: Metadata = {
-  title: "MXB ফটোকার্ড — নিউজ ফটো কার্ড জেনারেটর",
+  title: "Photocard Maker — নিউজ ফটো কার্ড জেনারেটর",
   description: "নিউজ লিংক দিন, ৫ সেকেন্ডে ফটো কার্ড। বাংলা নিউজ পেজ ও পোর্টালের জন্য।",
 };
 

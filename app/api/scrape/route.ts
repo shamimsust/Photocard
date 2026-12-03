@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
   try {
     const r = await fetch(u.toString(), {
       headers: {
-        "user-agent": "Mozilla/5.0 (compatible; MXBPhotocard/1.0; +https://mxb-photocard.vercel.app)",
+        "user-agent": "Mozilla/5.0 (compatible; PhotocardMaker/1.0)",
         "accept-language": "bn,en;q=0.8",
       },
       signal: AbortSignal.timeout(15000),

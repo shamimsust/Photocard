@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const r = await fetch(u.toString(), {
-      headers: { "user-agent": "Mozilla/5.0 (compatible; MXBPhotocard/1.0)", referer: u.origin },
+      headers: { "user-agent": "Mozilla/5.0 (compatible; PhotocardMaker/1.0)", referer: u.origin },
       signal: AbortSignal.timeout(15000),
     });
     const type = r.headers.get("content-type") || "image/jpeg";

@@ -1,6 +1,8 @@
 import { Check } from "lucide-react";
 
-const WA = "https://wa.me/8801787317251";
+import { WA_URL, SITE_NAME } from "@/lib/config";
+
+const WA = WA_URL;
 
 export const PLANS = [
   { name: "মাসিক প্যাকেজ", period: "১ মাস", price: "৮০০ টাকা", desc: "২৫০টি ফটোকার্ড তৈরি করতে পারবেন।", popular: false },
@@ -9,7 +11,7 @@ export const PLANS = [
 ];
 
 export function waLink(plan: { name: string; period: string; price: string }) {
-  const msg = `আসসালামু আলাইকুম, আমি MXB ফটোকার্ডের "${plan.name}" (${plan.period} · ${plan.price}) প্যাকেজটি চালু করতে চাই।`;
+  const msg = `আসসালামু আলাইকুম, আমি ${SITE_NAME}-এর "${plan.name}" (${plan.period} · ${plan.price}) প্যাকেজটি চালু করতে চাই।`;
   return `${WA}?text=${encodeURIComponent(msg)}`;
 }
 

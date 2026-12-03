@@ -13,20 +13,12 @@ const LINKS = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
-  const [banner, setBanner] = useState(true);
   return (
     <header className="sticky top-0 z-40">
-      {banner && (
-        <div className="flex items-center justify-center gap-3 bg-crimson px-3 py-2 text-center text-xs text-white sm:text-sm">
-          <span>৩ ডিসেম্বর পর্যন্ত সম্পূর্ণ ফ্রি ব্যবহার করুন · এরপর নিরবচ্ছিন্ন ব্যবহারের জন্য পছন্দের প্যাকেজে আপগ্রেড করুন</span>
-          <Link href="/upgrade" className="shrink-0 rounded-full bg-white px-3 py-1 font-semibold text-crimson">আপগ্রেড দেখুন</Link>
-          <button aria-label="বন্ধ করুন" onClick={() => setBanner(false)}><X size={16} /></button>
-        </div>
-      )}
       <nav className="border-b bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link href="/" className="leading-tight">
-            <div className="text-xl font-extrabold text-crimson">MXB ফটোকার্ড</div>
+            <div className="text-xl font-extrabold text-crimson">Photocard Maker</div>
             <div className="text-[11px] text-gray-500">নিউজ ফটো কার্ড জেনারেটর</div>
           </Link>
           <div className="hidden items-center gap-6 md:flex">
@@ -53,7 +45,7 @@ export function Navbar() {
 export function Footer() {
   return (
     <footer className="mt-16 border-t bg-white py-8 text-center text-sm text-gray-500">
-      MXB ফটোকার্ড | © ২০২৬ · বাংলা নিউজের জন্য তৈরি
+      Photocard Maker | © ২০২৬ · বাংলা নিউজের জন্য তৈরি
     </footer>
   );
 }

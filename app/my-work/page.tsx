@@ -12,7 +12,7 @@ export default function MyWork() {
   const dl = (w: SavedWork) => {
     const a = document.createElement("a");
     a.href = w.thumb;
-    a.download = `mxb-photocard-${w.id}.png`;
+    a.download = `photocard-${w.id}.png`;
     a.click();
   };
   const dup = (w: SavedWork) => {

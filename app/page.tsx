@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Image as ImgIcon, LayoutTemplate, Stamp, Download, Type, Smartphone } from "lucide-react";
+import { WA_URL, PHONE_DISPLAY } from "@/lib/config";
 import UrlBar from "@/components/UrlBar";
 import Carousel from "@/components/Carousel";
 import Pricing from "@/components/Pricing";
@@ -33,7 +34,7 @@ export default function Home() {
           <p className="mt-4 text-gray-600">বাংলা নিউজ পেজ ও পোর্টালের জন্য সবচেয়ে সহজ ফটো কার্ড মেকার। কোনো ডিজাইন জ্ঞান লাগবে না — লিংক দিন, টেমপ্লেট বাছুন, ডাউনলোড করুন।</p>
           <div className="mt-6"><UrlBar /></div>
           <div className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
-            {["৩ ডিসেম্বর পর্যন্ত ফ্রি", "লগইন লাগবে না", "HD ডাউনলোড"].map((p) => (
+            {["প্রতিদিন ৫টি ফ্রি", "লগইন লাগবে না", "HD ডাউনলোড"].map((p) => (
               <span key={p} className="rounded-full border bg-white px-3 py-1 text-xs font-medium text-gray-700">{p}</span>
             ))}
           </div>
@@ -88,15 +89,15 @@ export default function Home() {
 
       <section className="mx-auto max-w-6xl px-4 py-14">
         <p className="text-center text-sm font-semibold text-crimson">আপগ্রেড প্ল্যান · আপনার পেজের সেরা প্যাকেজ বেছে নিন</p>
-        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-gray-600">৩ ডিসেম্বর পর্যন্ত সম্পূর্ণ ফ্রি ব্যবহার করুন। এরপর যেকোনো প্যাকেজ চালু করতে সরাসরি হোয়াটসঅ্যাপে যোগাযোগ করুন।</p>
+        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-gray-600">যেকোনো প্যাকেজ চালু করতে সরাসরি হোয়াটসঅ্যাপে যোগাযোগ করুন। পেমেন্টের পর আপনি একটি লাইসেন্স কী পাবেন।</p>
         <div className="mt-8"><Pricing /></div>
-        <p className="mt-6 text-center text-sm text-gray-600">যেকোনো প্রশ্ন বা কাস্টম টেমপ্লেটের জন্য সরাসরি হোয়াটসঅ্যাপ করুন: <a className="font-semibold text-emerald2" href="https://wa.me/8801787317251">+880 1787-317251</a></p>
+        <p className="mt-6 text-center text-sm text-gray-600">যেকোনো প্রশ্ন বা কাস্টম টেমপ্লেটের জন্য সরাসরি হোয়াটসঅ্যাপ করুন: <a className="font-semibold text-emerald2" href={WA_URL}>{PHONE_DISPLAY}</a></p>
       </section>
 
       <section className="mx-auto max-w-6xl px-4">
         <div className="rounded-3xl bg-ink px-6 py-12 text-center text-white">
           <h2 className="text-2xl font-extrabold sm:text-3xl">আজকের প্রথম কার্ডটা বানিয়ে ফেলুন</h2>
-          <p className="mt-2 text-gray-300">৩ ডিসেম্বর পর্যন্ত সম্পূর্ণ ফ্রি, কোনো অ্যাকাউন্ট ছাড়াই।</p>
+          <p className="mt-2 text-gray-300">কোনো অ্যাকাউন্ট ছাড়াই, প্রতিদিন ৫টি কার্ড ফ্রি।</p>
           <Link href="/templates" className="btn btn-primary mt-5">টেমপ্লেট দেখুন</Link>
         </div>
       </section>
