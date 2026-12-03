@@ -1,14 +1,14 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Copy, KeyRound, MessageCircle } from "lucide-react";
 
 type Issued = { id: string; name: string; plan: string; key: string; at: number; expiresAt: number };
+type Row = { id: string; name: string; plan: string; phone: string | null; created_at: string; expires_at: string | null; revoked: boolean; activations: number; last_used_at: string | null };
 const PLANS = [
   { id: "monthly", label: "মাসিক — ৮০০ টাকা (২৫০টি কার্ড)" },
   { id: "quarterly", label: "৩ মাস — ১,০০০ টাকা (আনলিমিটেড)" },
   { id: "lifetime", label: "লাইফটাইম — ৩,০০০ টাকা (আনলিমিটেড)" },
 ];
-const LOG = "pm_admin_log_v1";
 
 export default function Admin() {
   const [pw, setPw] = useState("");
@@ -18,22 +18,25 @@ export default function Admin() {
   const [out, setOut] = useState<Issued | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const [log, setLog] = useState<Issued[]>([]);
+  const [rows, setRows] = useState<Row[]>([]);
 
-  useEffect(() => { try { setLog(JSON.parse(localStorage.getItem(LOG) || "[]")); } catch {} }, []);
+  async function load(action?: string, id?: string) {
+    const r = await fetch("/api/admin/licenses", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw, action, id }) });
+    const j = await r.json();
+    if (!r.ok) { setErr(j.error || "ব্যর্থ"); return; }
+    setErr(""); setRows(j.licenses);
+  }
 
   async function gen(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setErr("");
     try {
-      const r = await fetch("/api/admin/generate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw, name, plan }) });
+      const r = await fetch("/api/admin/generate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw, name, plan, phone }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       const item: Issued = { id: j.id, name: name || "গ্রাহক", plan, key: j.key, at: Date.now(), expiresAt: j.expiresAt };
       setOut(item);
-      const next = [item, ...log].slice(0, 200);
-      setLog(next);
-      localStorage.setItem(LOG, JSON.stringify(next));
+      await load();
     } catch (e: any) { setErr(e.message || "ব্যর্থ"); } finally { setBusy(false); }
   }
 
@@ -69,17 +72,27 @@ export default function Admin() {
         </div>
       )}
 
-      <h2 className="mt-10 text-lg font-bold">এই ব্রাউজারে তৈরি কী-এর তালিকা</h2>
-      <p className="text-xs text-gray-500">কী বাতিল করতে ID টি Vercel-এর <code>REVOKED_LICENSES</code> ভেরিয়েবলে কমা দিয়ে যোগ করে রিডিপ্লয় করুন।</p>
+      <div className="mt-10 flex items-center justify-between">
+        <h2 className="text-lg font-bold">সব লাইসেন্স</h2>
+        <button className="btn btn-ghost" onClick={() => load()} disabled={!pw}>তালিকা লোড করুন</button>
+      </div>
       <div className="mt-3 overflow-x-auto rounded-2xl border bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50"><tr><th className="p-2">নাম</th><th className="p-2">প্যাকেজ</th><th className="p-2">ID</th><th className="p-2">মেয়াদ</th></tr></thead>
+          <thead className="bg-gray-50"><tr><th className="p-2">নাম</th><th className="p-2">প্যাকেজ</th><th className="p-2">ID</th><th className="p-2">মেয়াদ</th><th className="p-2">চালু</th><th className="p-2">অবস্থা</th></tr></thead>
           <tbody>
-            {log.map((i) => (
-              <tr key={i.id} className="border-t"><td className="p-2">{i.name}</td><td className="p-2">{i.plan}</td><td className="p-2 font-mono">{i.id}</td>
-                <td className="p-2">{i.expiresAt ? new Date(i.expiresAt).toLocaleDateString("bn-BD") : "আজীবন"}</td></tr>
+            {rows.map((i) => (
+              <tr key={i.id} className="border-t">
+                <td className="p-2">{i.name}</td><td className="p-2">{i.plan}</td><td className="p-2 font-mono">{i.id}</td>
+                <td className="p-2">{i.expires_at ? new Date(i.expires_at).toLocaleDateString("bn-BD") : "আজীবন"}</td>
+                <td className="p-2">{i.activations} বার</td>
+                <td className="p-2">
+                  {i.revoked
+                    ? <button className="text-emerald2 underline" onClick={() => load("unrevoke", i.id)}>বাতিল (ফিরিয়ে দিন)</button>
+                    : <button className="text-red-600 underline" onClick={() => load("revoke", i.id)}>বাতিল করুন</button>}
+                </td>
+              </tr>
             ))}
-            {log.length === 0 && <tr><td className="p-3 text-gray-500" colSpan={4}>কিছু নেই</td></tr>}
+            {rows.length === 0 && <tr><td className="p-3 text-gray-500" colSpan={6}>পাসওয়ার্ড দিয়ে “তালিকা লোড করুন” চাপুন</td></tr>}
           </tbody>
         </table>
       </div>

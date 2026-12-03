@@ -9,7 +9,7 @@ import ScaledCard from "@/components/ScaledCard";
 import { TEMPLATES, SIZES, getTemplate } from "@/lib/templates";
 import { bnDate, bnDateFromString } from "@/lib/bn";
 import Link from "next/link";
-import { canExport, getPremium, recordExport, remaining, revalidate, type PremiumState } from "@/lib/premium";
+import { consumeExport, fetchRemaining, getPremium, revalidate, type PremiumState } from "@/lib/premium";
 import { getFont, getLogo, getWork, saveWork, setFont, setLogo, type CardData } from "@/lib/storage";
 
 const FONTS = ["Hind Siliguri", "Kalpurush", "Noto Sans Bengali", "Noto Serif Bengali"];
@@ -47,7 +47,7 @@ function Editor() {
   const [workId, setWorkId] = useState<string>(() => Math.random().toString(36).slice(2, 10));
   const [prem, setPrem] = useState<PremiumState | null>(null);
   const [left, setLeft] = useState(0);
-  const refreshQuota = (p: PremiumState | null) => setLeft(remaining(p));
+  const refreshQuota = (p: PremiumState | null) => { fetchRemaining(p).then(setLeft); };
   const exportRef = useRef<HTMLDivElement>(null);
   const tpl = getTemplate(tplId);
   const set = <K extends keyof CardData>(k: K, v: CardData[K]) => setD((p) => ({ ...p, [k]: v }));
@@ -128,14 +128,16 @@ function Editor() {
     return type === "png" ? toPng(exportRef.current, opts) : toJpeg(exportRef.current, { ...opts, quality: 0.95 });
   };
 
-  const gate = () => {
-    if (canExport(prem)) return true;
+  const gate = async () => {
+    const r = await consumeExport(prem);
+    setLeft(r.remaining);
+    if (r.ok) return true;
     setMsg(prem ? "এই প্যাকেজের কার্ড সীমা শেষ। আপগ্রেড করুন।" : "আজকের ফ্রি সীমা শেষ। সীমাহীন ব্যবহারের জন্য আপগ্রেড করুন।");
     return false;
   };
 
   const download = async (type: "png" | "jpg") => {
-    if (!gate()) return;
+    if (!(await gate())) return;
     setBusy(true);
     try {
       const url = await render(type);
@@ -143,7 +145,6 @@ function Editor() {
       a.href = url;
       a.download = `photocard-${Date.now()}.${type}`;
       a.click();
-      recordExport(); refreshQuota(prem);
     } catch {
       setMsg("ডাউনলোড ব্যর্থ। ছবি আবার আপলোড করে চেষ্টা করুন।");
     } finally {
@@ -152,13 +153,13 @@ function Editor() {
   };
 
   const share = async () => {
-    if (!gate()) return;
+    if (!(await gate())) return;
     setBusy(true);
     try {
       const url = await render("png");
       const blob = await (await fetch(url)).blob();
       const file = new File([blob], "photocard.png", { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: "Photocard Maker" }); recordExport(); refreshQuota(prem); }
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: "Photocard Maker" })
       else setMsg("এই ডিভাইসে শেয়ার সাপোর্ট নেই, ডাউনলোড করুন।");
     } catch {
       /* cancelled */
@@ -205,7 +206,7 @@ function Editor() {
           <button className="btn btn-ghost" disabled={busy} onClick={save}><Save size={15} />সেভ</button>
           <button className="btn btn-ghost" disabled={busy} onClick={share}><Share2 size={15} />শেয়ার</button>
         </div>
-        <p className="mx-auto mt-2 max-w-[560px] text-center text-xs text-gray-500">{prem ? `প্রিমিয়াম · ${prem.label}` : "ফ্রি প্ল্যান"}{left === Infinity ? "" : ` · বাকি: ${left}টি`} {!prem && <Link href="/upgrade" className="font-semibold text-crimson underline">আপগ্রেড</Link>}</p>
+        <p className="mx-auto mt-2 max-w-[560px] text-center text-xs text-gray-500">{prem ? `প্রিমিয়াম · ${prem.label}` : "ফ্রি প্ল্যান"}{left < 0 ? "" : ` · বাকি: ${left}টি`} {!prem && <Link href="/upgrade" className="font-semibold text-crimson underline">আপগ্রেড</Link>}</p>
         {msg && <p className="mx-auto mt-2 max-w-[560px] text-center text-xs text-gray-600">{busy && <Loader2 className="mr-1 inline animate-spin" size={12} />}{msg}</p>}
       </div>
 
